@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {requestBody,parseResponse,dailyAttempts,reserveMicros} from './intake.ts'
 
-async function fixture(t,railway=false){
+async function fixture(t,railway=false,brevo=false){
  const dir=mkdtempSync(join(tmpdir(),'prefix-test-'))
  let child,url
  async function stop(){
@@ -21,7 +21,7 @@ async function fixture(t,railway=false){
   await stop()
   child=spawn(process.execPath,['--import','./fixtures/providers.mjs','server.ts'],{
    env:{PORT:'0',TRUST_PROXY:railway?'0':'1',RAILWAY_ENVIRONMENT_ID:railway?'test':'',RAILWAY_VOLUME_MOUNT_PATH:dir,PUBLIC_URL:'https://prefix.example',
-    GROQ_API_KEY:'dummy',RESEND_KEY:'dummy',FROM_EMAIL:'demo@example.org'},
+    GROQ_API_KEY:'dummy',...(brevo?{BREVO_API_KEY:'dummy'}:{RESEND_KEY:'dummy'}),FROM_EMAIL:'demo@example.org'},
    stdio:['ignore','pipe','inherit']})
   const port=await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('server failed')})])
   url='http://127.0.0.1:'+String(port[0]).trim()
@@ -82,3 +82,14 @@ test('Railway separates users behind a shared proxy and bounds invalid addresses
  for(let i=0;i<8;i++)assert.equal((await ai('40k chats',0)).status,200)
  assert.equal((await ai('40k chats',0)).status,429)
 })
+
+for(const provider of ['Brevo','Resend']){
+ test(provider+' requires a message ID and keeps contact fields out of the report email',async t=>{
+  const {post}=await fixture(t,false,provider==='Brevo')
+  const {id}=await (await post('reports',[{model:'GPT-6 Luna',task:'Chat',quality:'Good enough',requests:100,input:200,output:20,prefix:0,delay:0}])).json()
+  for(const email of ['blocked@example.org','empty@example.org','reader@example.org']){
+   const r=await post('lead',{id,email,company:'Hidden Company',role:'Engineer',band:'',alerts:false})
+   assert.equal((await r.json()).sent,email==='reader@example.org')
+  }
+ })
+}

@@ -21,3 +21,5 @@ The catalog suite also verifies that PROMPTS.md reproduces the exact current ins
 Snapshot verification also changes a synthetic lead and counter without changing table sizes. The test checks that --verify-only rejects both changes and keeps the email out of logs.
 
 providers.test.mjs also simulates two Railway visitors behind the same proxy, verifies independent request limits and checks the fallback for an invalid client IP header.
+
+The provider fixtures simulate Brevo and Resend. Tests in providers.test.mjs verify link consistency, exclusion of private fields, rejection handling and the requirement for a provider message ID.

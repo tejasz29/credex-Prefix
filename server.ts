@@ -100,11 +100,31 @@ app.post('/lead',async(req,res)=>{
  if(!snapshot)return res.sendStatus(404)
  if(lead.callRequested && snapshot.current-snapshot.after<=1000)return res.sendStatus(400)
  await save('lead:'+randomUUID(),lead)
- if(!env.RESEND_KEY||!env.FROM_EMAIL||!domain)return res.status(202).json({sent:false})
+ const brevo=env.BREVO_API_KEY
+ const sender=env.FROM_EMAIL
+ if(!(brevo||env.RESEND_KEY)||!sender||!domain)return res.status(202).json({sent:false})
  try{
- const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.RESEND_KEY,'Content-Type':'application/json'},
- body:JSON.stringify({from:env.FROM_EMAIL,to:[lead.email],subject:'Your Prefix report',text:'Your public cost report: '+base+'/r/'+lead.id})})
- res.json({sent:response.ok})
+  const link=base+'/r/'+lead.id
+  const amount=(snapshot.current-snapshot.after).toLocaleString('en-US',{style:'currency',currency:'USD'})
+  const subject='Your Prefix report'
+  const title=amount+' estimated monthly savings'
+  const note='Includes an illustrative commitment discount where eligible. Anyone with this link can view the workload and results.'
+  const text=[subject,title,link,note].join('\n\n')
+  const html=`<html><body style="font:16px/1.6 Arial,sans-serif;color:#12372e">
+    <p>Prefix · Meterline</p><h1 style="font-size:24px">${title}</h1>
+    <p><a style="background:#12372e;color:white;padding:12px;display:inline-block" href="${link}">Open your report</a></p>
+    <p>${note}</p></body></html>`
+  const url=brevo?'https://api.brevo.com/v3/smtp/email':'https://api.resend.com/emails'
+  const headers:Record<string,string>={'Content-Type':'application/json'}
+  if(brevo)headers['api-key']=brevo
+  else headers.Authorization='Bearer '+env.RESEND_KEY
+  const message=brevo
+   ? {sender:{name:'Prefix',email:sender},to:[{email:lead.email}],subject,textContent:text,htmlContent:html}
+   : {from:sender,to:[lead.email],subject,text,html}
+  const response=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers,body:JSON.stringify(message)})
+  const receipt=response.ok?await response.json():null
+  const sent=z.string().min(1).safeParse(brevo?receipt?.messageId:receipt?.id).success
+  res.status(sent?200:202).json({sent})
  }catch{res.status(202).json({sent:false})}
 })
 const errorHandler:express.ErrorRequestHandler=(err,_req,res,next)=>{

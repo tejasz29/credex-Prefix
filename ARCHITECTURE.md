@@ -3,7 +3,7 @@
 Browser → /intake → atomic budget counter → Groq → strict Zod parser
     ↓ editable review or manual fallback
 /reports → validated lines → deterministic engine → public snapshot → /r/:id → PNG
-/lead → separate private record → Resend → snapshot link
+/lead → separate private record → Brevo or Resend → snapshot link
 ~~~
 
 Vanilla DOM forms keep this short editing flow lightweight and avoid a runtime framework. The custom UI uses original CSS. Strict TypeScript checks the browser, calculator and server together. The build emits only client/app.ts as JavaScript for browser compatibility. Node 24 runs server TypeScript directly. Tests and ESLint configuration use plain JavaScript to work with native runners without a separate test compilation step. The server owns validation, pricing and secrets. Only a catalog and structured report data reach the browser. PostgreSQL provides atomic increments shared by replicas. SQLite is for a single process with durable disk.
