@@ -15,4 +15,4 @@ Yes. Fill out the workload lines manually. Optional descriptions go to Groq when
 ### Can I use this for multiple jobs?
 Yes. Add up to ten workloads with independent requirements.
 ### Is the commitment guaranteed?
-No. The report assumes a hypothetical 20% reduction. Verify actual terms before budgeting.
+No. You can opt into a hypothetical 20% reduction. Verify actual terms before budgeting.

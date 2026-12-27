@@ -67,3 +67,7 @@ main,article,.hero>div,.stats>div,.bar b{min-width:0;overflow-wrap:anywhere}
 
 /* Keep the methodology footer below the fold while report data arrives. */
 main:empty{min-height:100vh}
+.discount{display:flex;align-items:center;gap:10px;margin:20px 0;cursor:pointer}
+.discount input{width:20px;min-height:20px;flex:none;accent-color:#186348;margin:0}
+details{margin:12px 0}
+summary{font-weight:600;cursor:pointer;padding:6px 0}

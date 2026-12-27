@@ -5,7 +5,7 @@ Prefix helps engineers and founders estimate how much of their monthly LLM bill 
 
 ## Product walkthrough
 
-The demo uses a synthetic support workload. Change volume to 75,000 monthly requests, select “Must stay frontier” and calculate. Compare the cost before commitment with the total after the illustrative 20% discount. The screenshots below show the default sample in this branch.
+The demo uses a synthetic support workload. Change volume to 75,000 monthly requests, select “Must stay frontier” and calculate. Compare the cost before commitment with the total after the illustrative 20% discount. The earlier demo and screenshots include the discount. New reports exclude it by default. Select the commitment checkbox before calculating to include it.
 
 ![Workload form with manual entry and optional AI intake](screens/editor.png)
 ![Savings report](screens/report.png)

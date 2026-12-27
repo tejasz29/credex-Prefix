@@ -45,7 +45,7 @@ export function quote(w:z.infer<typeof line>,m:typeof models[number]){
    const cache=repeated<4096?0:Math.max(0,repeated*((realtime-writes)*(m.input-m.read)-writes*(m.write-m.input))/1e6)
    return {name:m.name,tier:Number(m.tiers[task]),price,batch,cache,total:price-batch-cache}
 }
-export function calculate(w:z.infer<typeof line>){
+export function calculate(w:z.infer<typeof line>,includeCommitment=false){
  const floor=quality.indexOf(w.quality)+1
  const options=models.map(m=>quote(w,m)).sort((a,b)=>a.total-b.total)
  const current=options.find(m=>m.name===w.model)!
@@ -66,8 +66,8 @@ export function calculate(w:z.infer<typeof line>){
  const batch=routed?keep.batch+easy.batch:target.batch
  const cache=routed?keep.cache+easy.cache:target.cache
  const net=routed?keep.total+easy.total:target.total
- const levers={Switch:routed?0:current.price-target.price,Routing:routed?current.price-(keep.price+easy.price):0,Batch:batch,Cache:cache,Commit:net*.2}
- return {...w,current:current.price,after:net*.8,levers,
+ const levers={Switch:routed?0:current.price-target.price,Routing:routed?current.price-(keep.price+easy.price):0,Batch:batch,Cache:cache,Commit:includeCommitment?net*.2:0}
+ return {...w,current:current.price,after:net-levers.Commit,levers,
  choice:routed?count.toLocaleString('en-US')+' easy calls to '+easy.name:target.name,
  reason:routed?'Route up to 30% only after verifying easy cases. Keep complex work on the current model.':target===current?'No qualifying switch beats this model after discounts.':'Lowest estimated cost in the requested tier or higher. Replay a sample before switching.',
  options:eligible.slice(0,3)}

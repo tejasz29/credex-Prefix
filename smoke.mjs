@@ -65,6 +65,18 @@ try{
  await p.getByRole('link',{name:/Request a call/}).waitFor()
  assert.equal(await p.locator('.options>div').count(),3)
  assert(await p.locator('.notice').innerText().then(text=>text.includes('20%')))
+ const original=p.url()
+ const baseline=await (await p.request.get(original.replace('/r/','/data/'))).json()
+ assert.equal(baseline.lines[0].levers.Commit,0)
+ await p.goto('http://localhost:3434')
+ await p.check('#discount')
+ await p.click('form .primary')
+ await p.waitForSelector('#copy')
+ await p.reload()
+ await p.getByText(/Includes an illustrative Meterline commitment/).waitFor()
+ const discounted=await (await p.request.get(p.url().replace('/r/','/data/'))).json()
+ assert(Math.abs(discounted.after-baseline.after*.8)<1e-7)
+ assert.deepEqual(await (await p.request.get(original.replace('/r/','/data/'))).json(),baseline)
  const catalog=await (await p.request.get('http://localhost:3434/catalog')).json()
  const workload={model:catalog.models[0].name,requests:1,input:1,output:1,prefix:0,delay:0,task:'Chat',quality:'Good enough'}
  for(const requests of [1,1000000000]){

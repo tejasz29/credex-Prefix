@@ -51,7 +51,8 @@ app.use(express.json({limit:'16kb'}))
 app.use(express.static('public'))
 app.get('/catalog',(_,res)=>res.json({models,tasks,quality,booking:env.BOOK_URL||''}))
 app.post('/reports',async(req,res)=>{
- const lines=workload.parse(req.body).map(calculate)
+ const includeCommitment=req.query.commitment==='1'
+ const lines=workload.parse(req.body).map(w=>calculate(w,includeCommitment))
  if(!await allow('report:'+clientAddress(req),200))return res.sendStatus(429)
  const id=randomUUID()
  const current=lines.reduce((n,l)=>n+l.current,0)
@@ -108,7 +109,8 @@ app.post('/lead',async(req,res)=>{
   const amount=(snapshot.current-snapshot.after).toLocaleString('en-US',{style:'currency',currency:'USD'})
   const subject='Your Prefix report'
   const title=amount+' estimated monthly savings'
-  const note='Includes an illustrative commitment discount where eligible. Anyone with this link can view the workload and results.'
+  const discounted=snapshot.lines.some((w:ReturnType<typeof calculate>)=>w.levers.Commit>0)
+  const note=(discounted?'Includes an illustrative 20% commitment discount. ':'Excludes commitment discounts. ')+'Anyone with this link can view the workload and results.'
   const text=[subject,title,link,note].join('\n\n')
   const html=`<html><body style="font:16px/1.6 Arial,sans-serif;color:#12372e">
     <p>Prefix · Meterline</p><h1 style="font-size:24px">${title}</h1>
