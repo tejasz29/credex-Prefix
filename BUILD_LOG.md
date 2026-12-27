@@ -35,7 +35,7 @@
 
 ## Day 6 — 2026-12-27
 **Hours worked:** 0.1 so far  
-**Shipped today:** Verified the production Brevo configuration. The no-delivery sandbox returned 201. The live report form returned 200 with a provider receipt. Rechecked the build, lint, 29 automated tests and the Chromium walkthrough.  
+**Shipped today:** Verified the production Brevo configuration. The no-delivery sandbox returned 201. The live report form returned 200 with a provider receipt. Brevo confirmed sent and delivered events. Completed the retrospective with Codex assistance. Rechecked the build, lint, 29 automated tests and the Chromium walkthrough.  
 **Learned:** A valid API key can still lack transactional sending permission. The original key failed the sandbox check with 403. Testing the replacement in drop mode confirmed the permission change without emailing the recipient twice.  
-**Stuck on:** Provider acceptance alone does not confirm inbox placement. The retrospective and customer interview notes remain open at this checkpoint.  
+**Stuck on:** Customer interview notes still need real quotes and permission to publish.  
 **Tomorrow:** Review submission feedback if available. The submission deadline is today.

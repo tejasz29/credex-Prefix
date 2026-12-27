@@ -154,3 +154,14 @@ Run the examples with the dedicated production key. Record observed differences 
 The original OpenAI endpoint returned insufficient_quota. The active adapter now sends the instructions as the system message and the description as the user message to Groq's openai/gpt-oss-20b with strict JSON schema and low reasoning effort. It never falls back to another API key.
 
 For “We process 40k support requests per month and tag 200k tickets each month in a nightly job.” the live Groq API returned HTTP 200. Both rows passed validation and the monthly volumes were 40,000 and 200,000. This single check covers volume normalization, not general extraction accuracy.
+
+## December 27 comparison
+
+Using the same Groq model and schema, one request per version was made with “Our nightly job classifies 200k tickets per month on GPT OSS 20B. Every ticket triggers one request with a long shared system prompt.”
+
+| Instructions | Monthly requests | Repeated prefix | Can wait 24 hours |
+|---|---:|---:|---:|
+| Initial | 6,667 | 0% | 0% |
+| Active | 200,000 | 0% | 100% |
+
+Both responses passed schema validation. The active prompt corrected the volume on this run, but inferred full batch eligibility without evidence. Review the marked delay field before calculating. This pair of observations is too small to estimate reliability.
