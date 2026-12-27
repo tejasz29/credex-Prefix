@@ -32,3 +32,10 @@
 **Learned:** After reserving space for the pending report, deployed layout shift fell from 0.343 to zero. Mobile performance reached 98–100 across three report runs.  
 **Stuck on:** Email credentials and interview evidence remain outstanding. The rollback copy shares the volume with the live database.  
 **Tomorrow:** Finish the retrospective and interview notes from real evidence, run final checks and verify the submission links.
+
+## Day 6 — 2026-12-27
+**Hours worked:** 0.1 so far  
+**Shipped today:** Verified the production Brevo configuration. The no-delivery sandbox returned 201. The live report form returned 200 with a provider receipt. Rechecked the build, lint, 29 automated tests and the Chromium walkthrough.  
+**Learned:** A valid API key can still lack transactional sending permission. The original key failed the sandbox check with 403. Testing the replacement in drop mode confirmed the permission change without emailing the recipient twice.  
+**Stuck on:** Provider acceptance alone does not confirm inbox placement. The retrospective and customer interview notes remain open at this checkpoint.  
+**Tomorrow:** Review submission feedback if available. The submission deadline is today.
