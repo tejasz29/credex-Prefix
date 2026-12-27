@@ -54,3 +54,12 @@ test('routing reprices each pool with its own cold writes',()=>{
  assert(r.levers.Routing>0)
  assert.equal(r.levers.Cache,quote({...sample,requests:71,prefix:100},models[14]).cache+quote({...sample,requests:30,prefix:100},models[2]).cache)
 })
+test('worked example keeps the model and halves only delayed requests',()=>{
+ const w={...sample,delay:50}
+ const bill=calculate(w)
+ assert.equal(bill.choice,w.model)
+ assert.equal(bill.current,44)
+ assert.equal(bill.levers.Batch,11)
+ assert.equal(bill.after,33)
+ assert.equal(calculate(w,true).after,26.4)
+})

@@ -28,7 +28,10 @@ async function post<K extends keyof Responses>(path:K,data:unknown,commitment=fa
 function editor(){
  main.innerHTML=`<div class="hero"><div><span class="tag">LLM cost optimizer / 01</span><h1>Find the waste in your LLM bill.</h1><p>Compare models, caching and batch pricing across six providers. Get a shareable savings estimate without signing in.</p></div><div aria-hidden="true" class="art">${[135,121,99,90,63,49,38].map(h=>'<i style="height:'+h+'px"></i>').join('')}</div></div>
  <section class="dark"><label for="description">✦ &nbsp; Describe your workload <b> • Optional AI setup</b></label><div class="row"><textarea maxlength="1200" id="description" placeholder="We run 40k support chats a month and tag 200k tickets overnight…"></textarea><button id="extract" class="primary">Fill fields ↓</button></div><output></output>Text goes to Groq. Omit secrets. Review estimates before calculating.</section>
- <form><div class="row"><h2>Your workloads</h2><button type="button" id="reset" class="right">Reset to sample</button></div><p class="muted">Edit the sample below. Drafts stay on this device.</p><div id="lines"></div><label class="discount"><input type="checkbox" id="discount"> Include an illustrative 20% Meterline commitment discount</label><div class="row"><button type="button" id="add">＋ Add workload</button><button class="primary right">Calculate savings →</button></div><p class="muted">Calculating creates a public link with your models, volumes and estimates.</p><output></output></form>`
+ <form><div class="row"><h2>Your workloads</h2><button type="button" id="reset" class="right">Reset to sample</button></div><p class="muted">Edit the sample below. Drafts stay on this device. <a href="#example" id="show-example">See a $44 bill worked out</a></p><div id="lines"></div><label class="discount"><input type="checkbox" id="discount"> Include an illustrative 20% Meterline commitment discount</label><div class="row"><button type="button" id="add">＋ Add workload</button><button class="primary right">Calculate savings →</button></div><p class="muted">Calculating creates a public link with your models, volumes and estimates.</p><output></output></form>`
+ document.querySelector<HTMLAnchorElement>('#show-example')!.onclick=()=>{
+  document.querySelector<HTMLDetailsElement>('#example')!.open=true
+ }
  const form=main.querySelector('form')!
  let revision=0
  main.oninput=()=>{revision++}
@@ -40,7 +43,7 @@ function editor(){
     const value=key==='provider'?getProvider(w):w[key]
     return `<label>${title} ${w.inferred?.includes(key)?'<em>inferred</em>':''}${values?`<select data-key="${key}">${values.map(v=>`<option ${value===v?'selected':''}>${v}</option>`).join('')}</select>`:`<input data-key="${key}" required type="number" inputmode="numeric" min="${max===100?0:1}" max="${max}" value="${Number(value)}">`}</label>`
    }
-   return `<article><div class="row"><strong>Workload ${String(i+1).padStart(2,'0')}</strong>${lines.length>1?'<button type="button" class="right">Remove</button>':''}</div><div class="grid fields">${field('provider','Provider',[...new Set(models.map(m=>m.provider))])}${field('model','Model',models.filter(m=>m.provider===getProvider(w)).map(m=>m.name))}${field('task','Task',tasks)}${field('quality','Quality',quality)}${field('requests','Monthly requests',null,1e9)}${field('input','Input tokens / request',null,64000)}${field('output','Output tokens / request',null,8192)}${field('prefix','Repeated prefix (%)',null,100)}${field('delay','Can wait 24 hours (%)',null,100)}</div></article>`
+   return `<article><div class="row"><strong>Workload ${String(i+1).padStart(2,'0')}</strong>${lines.length>1?'<button type="button" class="right">Remove</button>':''}</div><div class="grid fields">${field('provider','Provider',[...new Set(models.map(m=>m.provider))])}${field('model','Model',models.filter(m=>m.provider===getProvider(w)).map(m=>m.name))}${field('task','Task',tasks)}${field('quality','Quality',quality)}${field('requests','Monthly requests',null,1e9)}${field('input','Input tokens / request',null,64000)}${field('output','Output tokens / request',null,8192)}${field('prefix','Repeated prefix (%)',null,100)}${field('delay','Can wait 24 hours (%)',null,100)}</div><details class="muted"><summary>What are tokens, repeated prefixes and batches?</summary><p>Tokens are pieces of text. Input is what you send, including instructions and history. Output is the model’s reply.</p><p>A prefix is the identical text at the start of each request. If the same instructions take 5,000 of 10,000 input tokens, enter 50%. Use 0% if each prompt starts differently.</p><p>Batching means sending jobs together for later delivery. If one in four requests can wait a day, enter 25%.</p></details></article>`
   }).join('')
   form.querySelectorAll('article').forEach((el,i)=>{
    const w=lines[i]
@@ -100,7 +103,7 @@ function editor(){
   e.preventDefault()
   revision++
   try{const data=await post('reports',lines.map(w=>{const copy={...w};delete copy.inferred;return copy}),form.querySelector<HTMLInputElement>('#discount')!.checked)
-  history.pushState({},'','/r/'+data.id);results(data)}
+  history.pushState({},'','/r/'+data.id);activePath=location.pathname;results(data)}
   catch{form.querySelector('output')!.textContent='Could not create report. Check inputs or retry later.'}
  }
 }
@@ -148,6 +151,7 @@ function results(data:Report|null){
   finally{button.disabled=false}
  }
 }
-window.onpopstate=()=>location.reload()
+let activePath=location.pathname
+window.onpopstate=()=>{if(location.pathname!==activePath)location.reload()}
 if(location.pathname.startsWith('/r/'))results(await fetch('/data/'+location.pathname.split('/').pop()).then(r=>r.json()))
 else editor()

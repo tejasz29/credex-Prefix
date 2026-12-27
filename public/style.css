@@ -71,3 +71,8 @@ main:empty{min-height:100vh}
 .discount input{width:20px;min-height:20px;flex:none;accent-color:#186348;margin:0}
 details{margin:12px 0}
 summary{font-weight:600;cursor:pointer;padding:6px 0}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:20px}
+footer nav a{padding:6px 0}
+footer li{margin:8px 0}
+footer details{max-width:76ch}
+article details:last-child{margin-bottom:0}

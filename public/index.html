@@ -2,5 +2,22 @@
 <body><header><a href="/"><b>◩ Prefix</b></a><span>by Meterline</span><a href="#method">How it works ↘</a></header>
 <main></main>
 <footer id="method"><strong>How we estimate savings</strong>
-<p>USD list rates • Dec 23, 2026 • text only • DeepSeek peak. Compare a full switch against routing 30% of verified easy tasks as a conservative pilot for flexible workloads. Batch eligible delayed calls at half price, then cache only real-time prefixes of 4,096+ tokens in groups of ten. Actual hits and quality vary. Test on your data.</p>
-<p>The optional Meterline commitment assumes 20% off list rates. We apply it last to eligible spend after batching and caching. It starts off. No contract is created.</p></footer></body></html>
+<p>Text requests only. Prices are in US dollars as of December 23, 2026. We use DeepSeek’s peak rate, so off-peak use may cost less. Check quality on your own prompts before switching.</p>
+<details><summary>How we avoid counting savings twice</summary>
+<ol>
+<li><b>Switch or route.</b> We compare models that meet your quality target. For “Good enough” workloads we also test sending 30% of calls to a cheaper model when the current model meets the target. Only route calls you’ve tested, such as straightforward ticket labels.</li>
+<li><b>Batch.</b> We price eligible calls that can wait 24 hours at half the selected model’s list rate.</li>
+<li><b>Cache.</b> We consider only calls left after batching. If at least 4,096 starting tokens repeat, we assume the first call writes them to a cache and up to nine more reuse them. Shorter groups get fewer reads. Actual reuse varies.</li>
+<li><b>Commit.</b> If selected, the illustrative Meterline discount takes 20% off eligible rates after the other changes. No contract is created.</li>
+</ol></details>
+<details id="example"><summary>Worked example · a $44 monthly bill</summary>
+<p>Choose Claude Opus 5.6 for Chat with “Must stay frontier”. Enter 1,000 requests, 10,000 input tokens and 200 output tokens per request. Set repeated prefix to 0% and calls that can wait to 50%.</p>
+<p>10 million input tokens at $4 per million cost $40. Another 200,000 output tokens at $20 per million cost $4.</p>
+<p>Keep the same model. The 500 immediate calls cost $22. The 500 batched calls cost $11 at half price. That brings the bill to <b>$33 per month</b>, saving $11. Selecting the optional commitment reduces it by another $6.60 to $26.40.</p></details>
+<nav aria-label="Provider rates"><strong>Check provider pricing</strong>
+<a href="https://developers.openai.com/api/docs/pricing">OpenAI</a>
+<a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic</a>
+<a href="https://ai.google.dev/gemini-api/docs/pricing">Google</a>
+<a href="https://docs.mistral.ai/models/mistral-large-4-0">Mistral Large 4</a>
+<a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek</a>
+<a href="https://console.groq.com/docs/models">Groq</a></nav></footer></body></html>
