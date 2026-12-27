@@ -68,7 +68,7 @@ app.get('/r/:id',async(req,res)=>{
  const title='Prefix • Save $'+Math.round((data.current-data.after)*12)+' per year'
  const url=base+'/r/'+data.id
  res.send(readFileSync('public/index.html','utf8').replace('<title>Prefix</title>',
- '<title>'+title+'</title><meta property="og:title" content="'+title+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+base+'/image/'+data.id+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+base+'/image/'+data.id+'">'))
+ '<link rel="preload" href="/data/'+data.id+'" as="fetch" crossorigin><title>'+title+'</title><meta property="og:title" content="'+title+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+base+'/image/'+data.id+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'+base+'/image/'+data.id+'">'))
 })
 app.get('/image/:id',async(req,res)=>{
  const data=await report(req.params.id)

@@ -9,7 +9,7 @@ const main=document.querySelector('main')!
 const {models,tasks,quality,booking}:Catalog=await fetch('/catalog').then(r=>r.json())
 const example={model:models[0].name,requests:40000,input:8000,output:400,task:tasks[0],quality:quality[1],prefix:60,delay:20}
 const getProvider=(w:Draft)=>models.find(m=>m.name===w.model)!.provider
-const money=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format
 let lines:Draft[]=[{...example}]
 try{
  const stored:Draft[]=JSON.parse(localStorage.getItem('workloads')||'null')
